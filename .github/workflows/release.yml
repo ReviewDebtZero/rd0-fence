@@ -38,6 +38,12 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Tag must match the package version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          v=$(python -c "import tomllib; print(tomllib.load(open('packages/rd0-fence/pyproject.toml','rb'))['project']['version'])")
+          [ "$GITHUB_REF_NAME" = "v$v" ] || { echo "tag $GITHUB_REF_NAME does not match package version $v"; exit 1; }
+
       - run: pip install build twine
       - name: Build
         run: python -m build
