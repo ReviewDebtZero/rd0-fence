@@ -1,0 +1,16 @@
+{
+  "title": "Fence: Flagging the Parts of a Coding-Agent Pull Request That Go Beyond Its Issue",
+  "upload_type": "software",
+  "access_right": "open",
+  "description": "Fence is a GitHub Action and command-line tool that compares a pull request with the issue it closes and posts one comment listing each changed file or hunk that goes beyond what the issue asked for, with a plain-language reason for each. Pure Python, CPU-only, no external API key.",
+  "creators": [
+    {"name": "Jain, Harshul"}
+  ],
+  "license": "MIT",
+  "keywords": ["coding agents", "code review", "scope creep", "pull requests", "GitHub Action", "mining software repositories"],
+  "related_identifiers": [
+    {"identifier": "https://github.com/ReviewDebtZero/rd0-fence", "relation": "isSupplementTo", "scheme": "url"},
+    {"identifier": "https://pypi.org/project/rd0-fence/", "relation": "isIdenticalTo", "scheme": "url"},
+    {"identifier": "https://rd0-fence.netlify.app", "relation": "isDocumentedBy", "scheme": "url"}
+  ]
+}
