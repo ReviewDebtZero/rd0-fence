@@ -134,4 +134,8 @@ web/                  Next.js static site for Netlify (numbers come from web/src
 assets/               banner, benchmark chart, demo GIF; assets/video/ has the video sources
 ```
 
+## Cite
+
+Citation metadata is in [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button). Each `v*` release is archived on Zenodo with a DOI, using [`.zenodo.json`](.zenodo.json).
+
 MIT licensed. Data from AIDev (hao-li/AIDev, CC BY 4.0).
