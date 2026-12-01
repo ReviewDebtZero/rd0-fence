@@ -16,7 +16,7 @@ keywords:
   - scope creep
   - pull requests
   - GitHub Action
-version: "0.1.0"
+version: "0.1.1"
 license: MIT
 # Add after Zenodo mints the release DOI:
 # doi: "10.5281/zenodo.XXXXXXX"

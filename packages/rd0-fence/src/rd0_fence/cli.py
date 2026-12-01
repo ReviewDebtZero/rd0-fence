@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 
 from . import __version__
@@ -14,6 +15,7 @@ from .issue import Issue
 from .render import markdown, text
 from .scope import check
 
+ORIGIN = re.compile(r"github\.com[:/]([\w.-]+/[\w.-]+?)(?:\.git)?/?$")
 PR_REF = re.compile(r"^(?:https://github\.com/)?([\w.-]+/[\w.-]+)(?:#|/pull/)(\d+)$")
 
 
@@ -75,6 +77,42 @@ def cmd_github(a) -> int:
     return _emit(check(issue, gh.pr_files(num)), a)
 
 
+def _git(*args: str) -> str:
+    try:
+        return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout
+    except (OSError, subprocess.CalledProcessError) as e:
+        sys.exit(f"fence precheck: git {' '.join(args)} failed: {getattr(e, 'stderr', '') or e}".strip())
+
+
+def cmd_precheck(a) -> int:
+    """Check the current branch (committed and uncommitted changes since the merge base) before a PR exists."""
+    if a.issue_number is not None:
+        from .github import GitHub
+
+        url = _git("remote", "get-url", "origin").strip() if not a.repo else ""
+        m = ORIGIN.search(url)
+        repo = a.repo or (m.group(1) if m else None)
+        if not repo:
+            sys.exit(f"fence precheck: cannot read a GitHub repository from origin ({url}); pass --repo")
+        try:
+            issue = GitHub(os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN"), repo).issue(a.issue_number)
+        except (OSError, ValueError) as e:
+            # urllib errors are OSErrors; exit 2 so `--exit-code` callers never read an error as a flag (1)
+            print(f"fence precheck: could not read issue #{a.issue_number}: {e}", file=sys.stderr)
+            return 2
+    elif a.issue or a.title or a.body:
+        issue = _issue(a)
+    else:
+        sys.exit("fence precheck: give the task with --issue FILE, --title/--body or --issue-number N")
+    base = _git("merge-base", a.base, "HEAD").strip()
+    files = parse_diff(_git("diff", "--no-color", "--no-ext-diff", base))
+    if not files:
+        sys.exit(f"fence precheck: no changes since {a.base}")
+    rep = check(issue, files)
+    code = _emit(rep, a)
+    return 1 if a.exit_code and rep.flagged else code
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         prog="fence", description="Fence: flag the parts of a pull request that go beyond what its issue asked for."
@@ -103,6 +141,19 @@ def main(argv=None) -> int:
     g.add_argument("--issue-number", type=int, help="issue to compare against (default: the ones the PR closes)")
     outputs(g)
     g.set_defaults(func=cmd_github)
+
+    pc = sub.add_parser(
+        "precheck", help="check your branch against the task before opening a PR (for agents and pre-push hooks)"
+    )
+    pc.add_argument("--issue", help="task as JSON {title, body} or Markdown (first line = title)")
+    pc.add_argument("--title", help="task title (instead of --issue)")
+    pc.add_argument("--body", help="task body (instead of --issue)")
+    pc.add_argument("--issue-number", type=int, help="read the task from this GitHub issue of --repo")
+    pc.add_argument("--repo", help="owner/name for --issue-number (default: the origin remote)")
+    pc.add_argument("--base", default="origin/main", help="branch the PR will target (default: origin/main)")
+    pc.add_argument("--exit-code", action="store_true", help="exit 1 if any part is flagged (2 = could not read)")
+    outputs(pc)
+    pc.set_defaults(func=cmd_precheck)
 
     a = ap.parse_args(argv)
     return a.func(a)

@@ -65,6 +65,7 @@ Check a real PR against the issue it closes (set `GITHUB_TOKEN` for private repo
 ```bash
 fence github owner/repo#123            # issues from "Fixes #N" in the PR body
 fence github owner/repo#123 --issue-number 45 --format markdown
+fence precheck --issue-number 45 --exit-code   # your branch vs the task, before opening a PR
 ```
 
 ## How it decides
@@ -96,7 +97,7 @@ jobs:
   fence:
     runs-on: ubuntu-latest
     steps:
-      - uses: ReviewDebtZero/rd0-fence@main
+      - uses: ReviewDebtZero/rd0-fence@v0.1.1
 ```
 
 It reads the PR, its linked issue and the changed files through the GitHub REST API, posts or updates one comment,

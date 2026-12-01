@@ -62,7 +62,11 @@ def main() -> int:
         return 0
     gh = GitHub(os.environ["INPUT_GITHUB_TOKEN"], os.environ["GITHUB_REPOSITORY"])
     issue = os.environ.get("INPUT_ISSUE") or ""
-    body = run(event, gh, int(issue) if issue.strip() else None, int(os.environ.get("INPUT_MIN_LINES") or "1"))
+    try:
+        body = run(event, gh, int(issue) if issue.strip() else None, int(os.environ.get("INPUT_MIN_LINES") or "1"))
+    except Exception as e:  # fail open: an API error or rate limit must not fail the contributor's PR
+        print(f"::warning::rd0_fence: skipped, {type(e).__name__}: {str(e)[:200]}")
+        return 0
     print(body or "rd0_fence: nothing out of scope")
     return 0
 

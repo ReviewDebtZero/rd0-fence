@@ -7,6 +7,12 @@ from .scope import Report
 MARKER = "<!-- rd0_fence:v1 -->"
 
 
+def _cell(s: str) -> str:
+    """Keep PR- and issue-controlled text inside its table cell: no HTML, no row breaks, no @-mention pings."""
+    s = " ".join(s.split()).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return s.replace("|", "\\|").replace("@", "@\u200b")
+
+
 def text(rep: Report) -> str:
     lines = [
         f"fence: {len(rep.flagged)} part(s) outside the issue's scope, "
@@ -32,8 +38,9 @@ def markdown(rep: Report, issue_ref: str = "the linked issue") -> str:
         "|---|---:|---|",
     ]
     for p in flagged:
-        where = f"`{p.path}` {p.hunk}" if p.hunk else f"`{p.path}`"
-        lines.append(f"| {where} | {p.lines} | {p.reason} |")
+        path = "`" + p.path.replace("`", "'") + "`"
+        where = f"{path} {p.hunk}" if p.hunk else path
+        lines.append(f"| {_cell(where)} | {p.lines} | {_cell(p.reason)} |")
     lines += [
         "",
         "_Automated hint from [rd0-fence](https://github.com/ReviewDebtZero/rd0-fence), not a decision. "

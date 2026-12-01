@@ -5,4 +5,4 @@ from .issue import Issue
 from .scope import Part, Report, check
 
 __all__ = ["FileChange", "Hunk", "Issue", "Part", "Report", "check", "parse_diff"]
-__version__ = "0.1.0"
+__version__ = "0.1.1"

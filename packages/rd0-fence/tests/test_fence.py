@@ -261,3 +261,68 @@ def test_backticked_url_keeps_following_code_name():
 def test_plain_diff_added_and_deleted_paths():
     d = "--- /dev/null\n+++ b/n.py\n@@ -0,0 +1,1 @@\n+1\n--- a/o.py\n+++ /dev/null\n@@ -1,1 +0,0 @@\n-1\n"
     assert [(f.path, f.status) for f in parse_diff(d)] == [("n.py", "added"), ("o.py", "removed")]
+
+
+def test_markdown_escapes_pr_controlled_text():
+    from rd0_fence.scope import Part, Report
+
+    part = Part("a|b`<img>.py", "code", 3, False, "names @octocat | <b>x</b>", severity="high")
+    md = markdown(Report(parts=[part], anchored=True))
+    row = [ln for ln in md.splitlines() if ln.startswith("| `")][0]
+    assert row.count(" | ") == 2 and "\\|" in row
+    assert "<img>" not in row and "<b>" not in row and "@\u200boctocat" in row
+
+
+def test_action_fails_open_on_api_errors(tmp_path, monkeypatch, capsys):
+    import rd0_fence.action as act
+
+    ev = tmp_path / "event.json"
+    ev.write_text(json.dumps({"pull_request": {"number": 1, "body": "Fixes #2"}}))
+    monkeypatch.setenv("GITHUB_EVENT_PATH", str(ev))
+    monkeypatch.setenv("INPUT_GITHUB_TOKEN", "x")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
+
+    def boom(*a, **k):
+        raise OSError("rate limited")
+
+    monkeypatch.setattr(act, "run", boom)
+    assert act.main() == 0
+    assert "::warning::rd0_fence: skipped" in capsys.readouterr().out
+
+
+def test_pages_stops_at_first_short_page():
+    from rd0_fence.github import GitHub
+
+    calls = []
+
+    class G(GitHub):
+        def call(self, method, path, body=None, repo=None):
+            calls.append(path)
+            return [{}] * 3
+
+    assert len(G(None, "o/r").pages("/x", 300)) == 3 and len(calls) == 1
+
+
+def test_precheck_flags_branch_changes(tmp_path, monkeypatch, capsys):
+    import subprocess
+
+    def git(*a):
+        subprocess.run(["git", *a], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init", "-q", "-b", "main")
+    git("config", "user.email", "t@t")
+    git("config", "user.name", "t")
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "parser.py").write_text("def parse():\n    return 1\n")
+    (tmp_path / "setup.cfg").write_text("[x]\na = 1\n")
+    git("add", ".")
+    git("commit", "-qm", "init")
+    git("checkout", "-qb", "fix")
+    (tmp_path / "src" / "parser.py").write_text("def parse():\n    return 2\n")
+    (tmp_path / "setup.cfg").write_text("[x]\na = 2\nb = 3\n")
+    monkeypatch.chdir(tmp_path)
+    args = ["precheck", "--base", "main", "--title", "parse() returns the wrong value in src/parser.py"]
+    assert main(args + ["--exit-code"]) == 1
+    out = capsys.readouterr().out
+    assert "setup.cfg" in out and "src/parser.py" not in out
+    assert main(args) == 0

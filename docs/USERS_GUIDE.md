@@ -12,11 +12,13 @@ counted).
 ```
 fence check --diff FILE (--issue FILE | --title T --body B) [--format text|json|markdown] [--fail-over X]
 fence github OWNER/REPO#N [--issue-number N] [--format ...] [--fail-over X]
+fence precheck (--issue FILE | --title T --body B | --issue-number N [--repo O/R]) [--base origin/main] [--exit-code] [--format ...]
 ```
 - `--diff`: a unified diff (`git diff`, `gh pr diff`), `-` for stdin, or JSON `{"files": [{"filename", "patch",
   "status"}]}` as returned by the GitHub API.
 - `--issue`: JSON `{"title", "body", "number"}` or Markdown whose first line is the title.
 - `--fail-over X`: exit 1 when scope reach is above X (for CI gates; off by default).
+- `fence precheck` compares the current branch (committed and uncommitted changes since the merge base with `--base`) with the task, so an agent or pre-push hook can drop extras before the PR exists. `--exit-code` exits 1 when a part is flagged and 2 when the issue cannot be read.
 - `fence github` reads `GITHUB_TOKEN` or `GH_TOKEN` if set. The linked issues come from closing keywords
   (`Fixes #12`, `Closes owner/repo#3`) or issue URLs in the PR body. The Action only reads issues in the PR's own repository, so a PR author cannot make it reveal private issues elsewhere; the CLI reads any issue your token can see.
 
