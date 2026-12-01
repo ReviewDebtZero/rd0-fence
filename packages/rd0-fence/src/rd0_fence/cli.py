@@ -77,11 +77,17 @@ def cmd_github(a) -> int:
     return _emit(check(issue, gh.pr_files(num)), a)
 
 
+def _fail(msg: str) -> SystemExit:
+    """Precheck errors exit 2, so `--exit-code` callers never read a failure as a flag (1)."""
+    print(f"fence precheck: {msg}", file=sys.stderr)
+    return SystemExit(2)
+
+
 def _git(*args: str) -> str:
     try:
         return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout
     except (OSError, subprocess.CalledProcessError) as e:
-        sys.exit(f"fence precheck: git {' '.join(args)} failed: {getattr(e, 'stderr', '') or e}".strip())
+        raise _fail(f"git {' '.join(args)} failed: {(getattr(e, 'stderr', '') or str(e)).strip()}") from None
 
 
 def cmd_precheck(a) -> int:
@@ -93,21 +99,27 @@ def cmd_precheck(a) -> int:
         m = ORIGIN.search(url)
         repo = a.repo or (m.group(1) if m else None)
         if not repo:
-            sys.exit(f"fence precheck: cannot read a GitHub repository from origin ({url}); pass --repo")
+            raise _fail(f"cannot read a GitHub repository from origin ({url}); pass --repo")
         try:
             issue = GitHub(os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN"), repo).issue(a.issue_number)
-        except (OSError, ValueError) as e:
-            # urllib errors are OSErrors; exit 2 so `--exit-code` callers never read an error as a flag (1)
-            print(f"fence precheck: could not read issue #{a.issue_number}: {e}", file=sys.stderr)
-            return 2
+        except (OSError, ValueError) as e:  # urllib errors are OSErrors
+            raise _fail(f"could not read issue #{a.issue_number}: {e}") from None
     elif a.issue or a.title or a.body:
-        issue = _issue(a)
+        try:
+            issue = _issue(a)
+        except (OSError, ValueError, AttributeError) as e:
+            raise _fail(f"could not read {a.issue}: {e}") from None
     else:
-        sys.exit("fence precheck: give the task with --issue FILE, --title/--body or --issue-number N")
+        raise _fail("give the task with --issue FILE, --title/--body or --issue-number N")
     base = _git("merge-base", a.base, "HEAD").strip()
-    files = parse_diff(_git("diff", "--no-color", "--no-ext-diff", base))
+    # Fixed prefixes and unquoted paths, whatever the user's diff.noprefix / core.quotePath settings.
+    raw = _git(
+        "-c", "core.quotePath=false", "diff", "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", base
+    )
+    files = parse_diff(raw)
     if not files:
-        sys.exit(f"fence precheck: no changes since {a.base}")
+        print(f"fence precheck: no changes since {a.base}; nothing to check")
+        return 0
     rep = check(issue, files)
     code = _emit(rep, a)
     return 1 if a.exit_code and rep.flagged else code

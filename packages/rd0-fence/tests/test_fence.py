@@ -326,3 +326,26 @@ def test_precheck_flags_branch_changes(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "setup.cfg" in out and "src/parser.py" not in out
     assert main(args) == 0
+
+
+def test_precheck_errors_exit_2_and_empty_branch_exits_0(tmp_path, monkeypatch):
+    import subprocess
+
+    import pytest
+
+    subprocess.run(["git", "init", "-q", "-b", "main"], cwd=tmp_path, check=True)
+    subprocess.run(
+        ["git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "i"],
+        cwd=tmp_path,
+        check=True,
+    )
+    subprocess.run(["git", "config", "diff.noprefix", "true"], cwd=tmp_path, check=True)
+    monkeypatch.chdir(tmp_path)
+    for args in (["--issue", "missing.md"], ["--issue-number", "3"], []):
+        with pytest.raises(SystemExit) as e:
+            main(["precheck", "--base", "main", "--exit-code", *args])
+        assert e.value.code == 2
+    assert main(["precheck", "--base", "main", "--exit-code", "--title", "x"]) == 0
+    (tmp_path / "pyproject.toml").write_text("[project]\ndependencies = ['requests']\n")
+    subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
+    assert main(["precheck", "--base", "main", "--exit-code", "--title", "fix the docs wording"]) == 1
