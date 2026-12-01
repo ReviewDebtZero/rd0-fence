@@ -127,7 +127,7 @@ out-of-scope lines). See [docs/USERS_GUIDE.md](docs/USERS_GUIDE.md).
 
 Fence is not the only out-of-scope check: CodeRabbit's paid *Issue Assessment* pre-merge check also flags
 out-of-scope changes against a linked issue, using an LLM and giving one verdict per PR. Fence is free, needs no LLM
-or API key, and names each file or hunk with a reason. Neither tool's accuracy on agent PRs is measured yet; see the
+or API key, and names each file or hunk with a reason. We have not measured either tool's accuracy on agent PRs yet; see the
 [feature comparison](research/docs/commercial_tools_comparison.md).
 
 ## Layout
