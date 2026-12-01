@@ -123,6 +123,13 @@ out-of-scope lines). See [docs/USERS_GUIDE.md](docs/USERS_GUIDE.md).
   and [tool-demo paper](research/paper/tooldemo/main.pdf). Every number comes from the result files via
   [`make_paper_numbers.py`](research/paper/scripts/make_paper_numbers.py); see the [claims ledger](research/paper/CLAIMS.md).
 
+## Compared with other tools
+
+Fence is not the only out-of-scope check: CodeRabbit's paid *Issue Assessment* pre-merge check also flags
+out-of-scope changes against a linked issue, using an LLM and giving one verdict per PR. Fence is free, needs no LLM
+or API key, and names each file or hunk with a reason. Neither tool's accuracy on agent PRs is measured yet; see the
+[feature comparison](research/docs/commercial_tools_comparison.md).
+
 ## Layout
 
 ```
