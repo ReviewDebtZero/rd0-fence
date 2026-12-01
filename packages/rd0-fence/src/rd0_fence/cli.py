@@ -112,14 +112,21 @@ def cmd_precheck(a) -> int:
     else:
         raise _fail("give the task with --issue FILE, --title/--body or --issue-number N")
     base = _git("merge-base", a.base, "HEAD").strip()
-    # Fixed prefixes and unquoted paths, whatever the user's diff.noprefix / core.quotePath settings.
+    # Whole-repo diff, fixed prefixes, unquoted paths, whatever the user's diff.relative/noprefix/quotePath settings.
     raw = _git(
-        "-c", "core.quotePath=false", "diff", "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", base
+        "-c",
+        "core.quotePath=false",
+        "diff",
+        "--no-color",
+        "--no-ext-diff",
+        "--no-relative",
+        "--src-prefix=a/",
+        "--dst-prefix=b/",
+        base,
     )
     files = parse_diff(raw)
     if not files:
-        print(f"fence precheck: no changes since {a.base}; nothing to check")
-        return 0
+        print(f"fence precheck: no changes since {a.base}", file=sys.stderr)
     rep = check(issue, files)
     code = _emit(rep, a)
     return 1 if a.exit_code and rep.flagged else code

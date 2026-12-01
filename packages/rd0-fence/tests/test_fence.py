@@ -345,7 +345,10 @@ def test_precheck_errors_exit_2_and_empty_branch_exits_0(tmp_path, monkeypatch):
         with pytest.raises(SystemExit) as e:
             main(["precheck", "--base", "main", "--exit-code", *args])
         assert e.value.code == 2
-    assert main(["precheck", "--base", "main", "--exit-code", "--title", "x"]) == 0
+    assert main(["precheck", "--base", "main", "--exit-code", "--title", "x", "--format", "json"]) == 0
+    subprocess.run(["git", "config", "diff.relative", "true"], cwd=tmp_path, check=True)
+    (tmp_path / "sub").mkdir()
+    monkeypatch.chdir(tmp_path / "sub")
     (tmp_path / "pyproject.toml").write_text("[project]\ndependencies = ['requests']\n")
     subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
     assert main(["precheck", "--base", "main", "--exit-code", "--title", "fix the docs wording"]) == 1
