@@ -18,5 +18,5 @@ keywords:
   - GitHub Action
 version: "0.1.0"
 license: MIT
-# Add after Zenodo mints the release DOI:
-# doi: "10.5281/zenodo.XXXXXXX"
+# Concept DOI: always resolves to the latest Zenodo version.
+doi: "10.5281/zenodo.24716181"

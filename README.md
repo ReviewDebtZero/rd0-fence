@@ -9,6 +9,8 @@
 
 <p align="center">
   <a href="https://github.com/ReviewDebtZero/rd0-fence/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ReviewDebtZero/rd0-fence/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://pypi.org/project/rd0-fence/"><img alt="PyPI" src="https://img.shields.io/pypi/v/rd0-fence?color=3776ab"></a>
+  <a href="https://doi.org/10.5281/zenodo.24716181"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.24716181.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-16a34a"></a>
   <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-3776ab?logo=python&logoColor=white">
   <img alt="CPU only" src="https://img.shields.io/badge/runs%20on-CPU%20only-0d9488">
@@ -136,6 +138,6 @@ assets/               banner, benchmark chart, demo GIF; assets/video/ has the v
 
 ## Cite
 
-Citation metadata is in [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button). Each `v*` release is archived on Zenodo with a DOI, using [`.zenodo.json`](.zenodo.json).
+Citation metadata is in [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button). Each `v*` release is archived on Zenodo with a DOI, using [`.zenodo.json`](.zenodo.json): [10.5281/zenodo.24716181](https://doi.org/10.5281/zenodo.24716181) covers all versions; v0.1.0 is [10.5281/zenodo.24716182](https://doi.org/10.5281/zenodo.24716182).
 
 MIT licensed. Data from AIDev (hao-li/AIDev, CC BY 4.0).
