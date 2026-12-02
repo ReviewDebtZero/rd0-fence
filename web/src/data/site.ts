@@ -29,6 +29,6 @@ jobs:
   fence:
     runs-on: ubuntu-latest
     steps:
-      - uses: ReviewDebtZero/rd0-fence@main
+      - uses: ReviewDebtZero/rd0-fence@v0.1.1
         with:
           min-lines: "1"   # comment only above this many out-of-scope lines`;

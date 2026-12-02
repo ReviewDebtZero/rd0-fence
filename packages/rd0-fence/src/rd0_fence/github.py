@@ -40,6 +40,8 @@ class GitHub:
             if not batch:
                 break
             out.extend(batch)
+            if len(batch) < 100:
+                break
             page += 1
         return out[:limit]
 
